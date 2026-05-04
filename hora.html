@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Controle de Horas Extras v2</title>
+    <style>
+        :root {
+            --primary-color: #4f46e5;
+            --secondary-color: #818cf8;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --danger: #ef4444;
+            --success: #22c55e;
+            --accent: #f1f5f9;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 500px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .summary-card {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 10px 15px -3px rgba(79, 70, 229, 0.3);
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .summary-card h2 {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            opacity: 0.9;
+        }
+
+        .total-hours {
+            font-size: 3rem;
+            font-weight: 800;
+            margin: 5px 0;
+        }
+
+        .form-card {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: var(--text-muted);
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input:focus {
+            border-color: var(--primary-color);
+        }
+
+        button.btn-add {
+            width: 100%;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.1s, background 0.2s;
+        }
+
+        button.btn-add:active {
+            transform: scale(0.98);
+        }
+
+        .history-title {
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+        }
+
+        .log-list {
+            list-style: none;
+        }
+
+        .log-item {
+            background: var(--card-bg);
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .log-info {
+            flex-grow: 1;
+        }
+
+        .log-date {
+            font-weight: 600;
+            font-size: 0.95rem;
+            display: block;
+        }
+
+        .log-time {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .log-note {
+            font-size: 0.85rem;
+            color: var(--primary-color);
+            font-style: italic;
+            background: var(--accent);
+            padding: 2px 8px;
+            border-radius: 4px;
+            display: inline-block;
+        }
+
+        .log-duration {
+            color: var(--success);
+            font-weight: 700;
+            font-size: 1.1rem;
+            text-align: right;
+        }
+
+        .btn-delete {
+            background: #fee2e2;
+            color: var(--danger);
+            border: none;
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-left: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: var(--text-muted);
+            padding: 20px;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Meus Extras</h1>
+    </header>
+
+    <div class="summary-card">
+        <h2>Total do Mês</h2>
+        <div class="total-hours" id="displayTotal">00:00</div>
+        <p id="monthYear"></p>
+    </div>
+
+    <div class="form-card">
+        <div class="form-group">
+            <label for="date">Data</label>
+            <input type="date" id="date">
+        </div>
+        <div style="display: flex; gap: 10px;">
+            <div class="form-group" style="flex: 1;">
+                <label for="startTime">Início</label>
+                <input type="time" id="startTime">
+            </div>
+            <div class="form-group" style="flex: 1;">
+                <label for="endTime">Término</label>
+                <input type="time" id="endTime">
+            </div>
+        </div>
+        <div class="form-group">
+            <label for="note">Nota / Motivo (Ex: Folga, Feriado)</label>
+            <input type="text" id="note" placeholder="Opcional: Por que fez extra?">
+        </div>
+        <button class="btn-add" onclick="addEntry()">Adicionar Registro</button>
+    </div>
+
+    <h3 class="history-title">Histórico Recente</h3>
+    <ul class="log-list" id="logList"></ul>
+</div>
+
+<script>
+    let entries = JSON.parse(localStorage.getItem('extraHoursData')) || [];
+
+    document.getElementById('date').valueAsDate = new Date();
+    const options = { month: 'long', year: 'numeric' };
+    document.getElementById('monthYear').innerText = new Intl.DateTimeFormat('pt-BR', options).format(new Date());
+
+    function addEntry() {
+        const date = document.getElementById('date').value;
+        const start = document.getElementById('startTime').value;
+        const end = document.getElementById('endTime').value;
+        const note = document.getElementById('note').value;
+
+        if (!date || !start || !end) {
+            alert("Por favor, preencha todos os campos obrigatórios.");
+            return;
+        }
+
+        const duration = calculateDuration(start, end);
+        if (duration < 0) {
+            alert("O horário de término deve ser após o de início.");
+            return;
+        }
+
+        const newEntry = {
+            id: Date.now(),
+            date: date,
+            start: start,
+            end: end,
+            note: note,
+            duration: duration
+        };
+
+        entries.push(newEntry);
+        saveAndRender();
+        
+        // Resetar campos
+        document.getElementById('startTime').value = '';
+        document.getElementById('endTime').value = '';
+        document.getElementById('note').value = '';
+    }
+
+    function calculateDuration(start, end) {
+        const [h1, m1] = start.split(':').map(Number);
+        const [h2, m2] = end.split(':').map(Number);
+        return (h2 * 60 + m2) - (h1 * 60 + m1);
+    }
+
+    function formatMinutes(totalMinutes) {
+        const h = Math.floor(totalMinutes / 60);
+        const m = totalMinutes % 60;
+        return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+    }
+
+    function deleteEntry(id) {
+        if(confirm("Deseja excluir este registro?")) {
+            entries = entries.filter(e => e.id !== id);
+            saveAndRender();
+        }
+    }
+
+    function saveAndRender() {
+        localStorage.setItem('extraHoursData', JSON.stringify(entries));
+        render();
+    }
+
+    function render() {
+        const list = document.getElementById('logList');
+        const displayTotal = document.getElementById('displayTotal');
+        list.innerHTML = '';
+        
+        let totalMinutes = 0;
+
+        if (entries.length === 0) {
+            list.innerHTML = '<div class="empty-state">Nenhum registro encontrado.</div>';
+        }
+
+        const sortedEntries = [...entries].sort((a, b) => new Date(b.date) - new Date(a.date));
+
+        sortedEntries.forEach(entry => {
+            totalMinutes += entry.duration;
+            
+            const dateObj = new Date(entry.date + 'T00:00:00');
+            const dateFormatted = dateObj.toLocaleDateString('pt-BR');
+
+            const li = document.createElement('li');
+            li.className = 'log-item';
+            
+            // Gerar HTML da nota apenas se ela existir
+            const noteHtml = entry.note ? `<span class="log-note">${entry.note}</span>` : '';
+
+            li.innerHTML = `
+                <div class="log-info">
+                    <span class="log-date">${dateFormatted}</span>
+                    <span class="log-time">${entry.start} às ${entry.end}</span>
+                    ${noteHtml}
+                </div>
+                <div style="display: flex; flex-direction: column; align-items: flex-end;">
+                    <div style="display: flex; align-items: center;">
+                        <span class="log-duration">+${formatMinutes(entry.duration)}</span>
+                        <button class="btn-delete" onclick="deleteEntry(${entry.id})">✕</button>
+                    </div>
+                </div>
+            `;
+            list.appendChild(li);
+        });
+
+        displayTotal.innerText = formatMinutes(totalMinutes);
+    }
+
+    render();
+</script>
+
+</body>
+</html>
